@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Ferramenta interativa para aprender e investigar áreas e perímetros de figuras planas.">
+<title>Geometria Interativa | Áreas e Perímetros</title>
+<style>
+:root{
+  --ink:#18233b;--muted:#5d6880;--paper:#f5f7fc;--card:#fff;--line:#dce3f0;
+  --blue:#3157c8;--blue2:#eaf0ff;--teal:#087f78;--teal2:#e5f6f3;
+  --gold:#a96608;--gold2:#fff4df;--red:#b83b46;--red2:#fff0f1;
+  --surface-alt:#f0f3fa;--metric-bg:#f5f7fb;--canvas-bg:#fbfcff;--canvas-border:#cbd5e5;
+  --input-bg:#fff;--input-border:#bdc9dc;--nav-bg:#fff;--details-bg:#fff;
+  --shadow:0 10px 30px rgba(31,48,87,.08);--radius:18px;
+  --font-scale:1
+}
+
+/* Modo Escuro */
+html[data-theme="dark"]{
+  --ink:#eef3ff;--muted:#b4c0d8;--paper:#0d1322;--card:#161f33;--line:#2a3754;
+  --blue:#7ea2ff;--blue2:#1f2e52;--teal:#38d3c8;--teal2:#133836;
+  --gold:#f6b94c;--gold2:#3b2c12;--red:#ff7b86;--red2:#3d1a20;
+  --surface-alt:#1e2942;--metric-bg:#1c263d;--canvas-bg:#121a2b;--canvas-border:#38486b;
+  --input-bg:#1c263d;--input-border:#42547a;--nav-bg:#131b2e;--details-bg:#161f33;
+  --shadow:0 10px 30px rgba(0,0,0,.35)
+}
+
+/* Alto Contraste */
+html[data-contrast="high"]{
+  --ink:#000000;--muted:#1a1a1a;--paper:#ffffff;--card:#ffffff;--line:#000000;
+  --blue:#002db3;--blue2:#dce6ff;--teal:#005a54;--teal2:#d4f5f0;
+  --gold:#7a4300;--gold2:#ffebb3;--red:#9e0012;--red2:#ffd6db;
+  --surface-alt:#eeeeee;--metric-bg:#f2f2f2;--canvas-bg:#ffffff;--canvas-border:#000000;
+  --input-bg:#ffffff;--input-border:#000000;--nav-bg:#ffffff;--details-bg:#ffffff;
+  --shadow:none
+}
+html[data-theme="dark"][data-contrast="high"]{
+  --ink:#ffffff;--muted:#f0f0f0;--paper:#000000;--card:#000000;--line:#ffffff;
+  --blue:#8cb4ff;--blue2:#001d66;--teal:#5cebe0;--teal2:#003834;
+  --gold:#ffd24d;--gold2:#3d2600;--red:#ff8593;--red2:#4d0009;
+  --surface-alt:#141414;--metric-bg:#121212;--canvas-bg:#000000;--canvas-border:#ffffff;
+  --input-bg:#000000;--input-border:#ffffff;--nav-bg:#000000;--details-bg:#000000;
+  --shadow:none
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:calc(16px * var(--font-scale))}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  font-size:1rem;line-height:1.55;
+  transition:background-color .2s,color .2s
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:var(--blue)}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--card);color:var(--ink);border:2px solid var(--blue);padding:10px;z-index:99;border-radius:8px;font-weight:700}
+.skip:focus{left:8px}
+
+/* Botãozinho de áudio */
+.tts-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:28px;height:28px;padding:0;margin-left:8px;
+  border:1px solid var(--line);border-radius:999px;
+  background:var(--surface-alt);color:var(--ink);
+  font-size:.82rem;line-height:1;vertical-align:middle;
+  transition:background-color .15s,border-color .15s,transform .15s
+}
+.tts-btn:hover,.tts-btn:focus-visible{
+  background:var(--blue2);color:var(--blue);border-color:var(--blue);transform:scale(1.06)
+}
+.tts-btn[data-speaking="true"]{
+  background:var(--teal);color:#fff;border-color:var(--teal)
+}
+html[data-theme="dark"] .tts-btn[data-speaking="true"]{color:#0d1322}
+
+/* Barra superior discreta */
+.a11y-bar{
+  background:var(--nav-bg);
+  border-bottom:1px solid var(--line);
+  padding:6px 16px;
+  font-size:.82rem
+}
+.a11y-inner{
+  max-width:1180px;margin:auto;
+  display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap
+}
+.a11y-btn{
+  background:var(--surface-alt);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:4px 9px;
+  font-size:.8rem;
+  font-weight:700;
+  display:inline-flex;align-items:center;gap:4px
+}
+.a11y-btn:hover{background:var(--blue2);color:var(--blue);border-color:var(--blue)}
+.a11y-btn[aria-pressed="true"]{
+  background:var(--blue);
+  color:#fff;
+  border-color:var(--blue)
+}
+html[data-theme="dark"] .a11y-btn[aria-pressed="true"]{color:#0d1322}
+.a11y-select{
+  background:var(--surface-alt);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:4px 8px;
+  font-size:.8rem;
+  font-weight:700;
+  max-width:200px
+}
+
+header{background:linear-gradient(120deg,#182b63,#3157c8 65%,#168c88);color:#fff;padding:34px 20px 26px}
+html[data-theme="dark"] header{background:linear-gradient(120deg,#0e1838,#1f3b8c 65%,#0d5956)}
+.hero{max-width:1180px;margin:auto}
+.eyebrow{font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;font-weight:800;opacity:.85}
+h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.08;margin:8px 0 12px}
+header p{max-width:760px;margin:0;color:#eaf0ff}
+header .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.chip{border:1px solid #ffffff55;border-radius:999px;padding:5px 11px;font-size:.82rem;background:#ffffff12}
+
+nav{position:sticky;top:0;z-index:20;background:var(--nav-bg);border-bottom:1px solid var(--line);box-shadow:0 3px 12px rgba(24,35,59,.05)}
+.navinner{max-width:1180px;margin:auto;padding:9px 16px;display:flex;gap:7px;overflow-x:auto}
+.navinner a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:.88rem;font-weight:700;padding:8px 11px;border-radius:10px}
+.navinner a:hover,.navinner a:focus{background:var(--blue2);color:var(--blue);outline:2px solid transparent}
+
+main{max-width:1180px;margin:26px auto;padding:0 16px 60px}
+section{scroll-margin-top:82px;margin:24px 0}
+.section-head{display:flex;align-items:flex-start;gap:13px;margin-bottom:14px}
+.num{flex:0 0 36px;height:36px;border-radius:12px;background:var(--blue2);color:var(--blue);display:grid;place-items:center;font-weight:900}
+h2{font-size:1.55rem;line-height:1.2;margin:2px 0 5px}
+h3{font-size:1.08rem;margin:0 0 8px}
+.lead{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:19px;box-shadow:var(--shadow);min-width:0}
+.card p:first-child{margin-top:0}
+.muted{color:var(--muted)}
+.formula{display:inline-block;background:var(--surface-alt);border:1px solid var(--line);border-radius:9px;padding:5px 10px;font-weight:800;letter-spacing:.01em}
+.note{border-left:4px solid var(--teal);background:var(--teal2);padding:12px 14px;border-radius:0 12px 12px 0;margin:12px 0}
+.warning{border-left-color:var(--gold);background:var(--gold2)}
+.controls{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:12px 0}
+.control{display:flex;flex-direction:column;gap:4px;min-width:115px}
+label{font-size:.88rem;font-weight:700;color:var(--muted)}
+input[type=number],input[type=text],select{width:100%;border:1px solid var(--input-border);border-radius:10px;padding:9px 10px;background:var(--input-bg);color:var(--ink)}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid #f2b544;outline-offset:2px}
+.btn{border:0;border-radius:10px;padding:10px 15px;background:var(--blue);color:#fff;font-weight:800}
+html[data-theme="dark"] .btn:not(.secondary):not(.teal):not(.gold){color:#0d1322}
+.btn:hover{filter:brightness(.93)}
+.btn.secondary{background:var(--blue2);color:var(--blue)}
+.btn.teal{background:var(--teal);color:#fff}
+html[data-theme="dark"] .btn.teal{color:#0d1322}
+.btn.gold{background:#f4e4c5;color:#704300}
+.metrics{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.metric{background:var(--metric-bg);border:1px solid var(--line);padding:9px 12px;border-radius:12px;min-width:110px}
+.metric strong{display:block;font-size:1.2rem}
+.metric span{font-size:.78rem;color:var(--muted)}
+.canvas{background:var(--canvas-bg);border:1px dashed var(--canvas-border);border-radius:14px;min-height:190px;display:grid;place-items:center;padding:12px;overflow:hidden}
+svg{max-width:100%;height:auto}
+.legend{font-size:.83rem;color:var(--muted);margin-top:7px}
+.tag{display:inline-block;border-radius:999px;padding:3px 9px;font-size:.76rem;font-weight:800;background:var(--blue2);color:var(--blue)}
+.tag.green{background:var(--teal2);color:var(--teal)}
+.tag.gold{background:var(--gold2);color:var(--gold)}
+footer{background:#18233b;color:#e8edfa;padding:25px 16px;text-align:center}
+html[data-theme="dark"] footer{background:#090d17;border-top:1px solid var(--line)}
+footer p{max-width:900px;margin:5px auto}
+.small{font-size:.86rem}
+.pillrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+@media(max-width:800px){.grid,.grid.three{grid-template-columns:1fr}.card{padding:16px}.section-head{gap:10px}main{padding:0 12px 40px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* Navegação por páginas individuais */
+.learning-page{display:none;margin:0;min-height:55vh}
+.learning-page.active{display:block;animation:pageIn .22s ease-out}
+@keyframes pageIn{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.page-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 15px;margin:0 0 20px;box-shadow:var(--shadow)}
+.page-count{font-weight:800;color:var(--muted);font-size:.9rem}
+.page-progress{height:7px;background:var(--surface-alt);border-radius:99px;overflow:hidden;flex:1;min-width:100px}
+.page-progress span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--teal));width:0;transition:width .25s}
+.page-bottom{display:flex;justify-content:space-between;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.navinner a[aria-current="page"]{background:var(--blue2);color:var(--blue)}
+
+/* Jogo Gamificado */
+.game-shell{background:linear-gradient(145deg,#17265a,#3157c8 62%,#087f78);color:#fff;border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 18px 38px rgba(24,35,59,.2)}
+html[data-theme="dark"] .game-shell{background:linear-gradient(145deg,#0f193d,#1e3885 62%,#065752)}
+.game-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.game-stat{background:#ffffff1c;border:1px solid #ffffff38;border-radius:13px;padding:9px 13px;min-width:95px}
+.game-stat span{display:block;font-size:.75rem;opacity:.85}
+.game-stat strong{font-size:1.25rem}
+.game-progress{height:10px;background:#ffffff35;border-radius:99px;overflow:hidden;margin:18px 0}
+.game-progress span{display:block;height:100%;width:0;background:#ffe08a;transition:width .3s}
+.game-question{background:var(--card);color:var(--ink);border-radius:18px;padding:clamp(18px,4vw,28px);margin-top:18px}
+.game-question h3{font-size:1.25rem;line-height:1.4;margin:12px 0 20px}
+.game-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.game-option{border:2px solid var(--line);background:var(--metric-bg);color:var(--ink);padding:14px;border-radius:13px;text-align:left;font-weight:750;min-height:58px}
+.game-option:hover:not(:disabled){border-color:var(--blue);background:var(--blue2)}
+.game-option:disabled{cursor:default;opacity:1}
+.game-option.correct{border-color:var(--teal);background:var(--teal2);color:var(--teal)}
+.game-option.wrong{border-color:var(--red);background:var(--red2);color:var(--red)}
+.game-feedback{display:none;margin-top:16px;padding:13px 15px;border-radius:12px;font-weight:700}
+.game-feedback.show{display:block}
+.game-feedback.good{background:var(--teal2);color:var(--teal)}
+.game-feedback.bad{background:var(--red2);color:var(--red)}
+.game-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+.game-badge{display:inline-flex;align-items:center;gap:7px;background:#fff3cf;color:#714800;border-radius:999px;padding:6px 12px;font-weight:850;font-size:.82rem}
+.level-track{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+.level-dot{border:1px solid #ffffff70;background:#ffffff18;color:#fff;padding:6px 10px;border-radius:999px;font-size:.78rem;font-weight:800}
+.level-dot.done{background:#d8fff2;color:#075e59;border-color:#d8fff2}
+.level-dot.current{background:#ffe08a;color:#614000;border-color:#ffe08a}
+.game-complete{text-align:center;padding:28px 15px}
+.game-complete .trophy{font-size:3.5rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:600px){.game-options{grid-template-columns:1fr}.page-bottom .btn{flex:1}.game-stat{min-width:80px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<!-- Barra superior discreta -->
+<div class="a11y-bar" role="region" aria-label="Ajustes de visualização e voz">
+  <div class="a11y-inner">
+    <button type="button" class="a11y-btn" id="btnFontDec" aria-label="Diminuir tamanho da fonte" title="Diminuir fonte">A−</button>
+    <button type="button" class="a11y-btn" id="btnFontReset" aria-label="Restaurar tamanho padrão da fonte" title="Fonte padrão">A (100%)</button>
+    <button type="button" class="a11y-btn" id="btnFontInc" aria-label="Aumentar tamanho da fonte" title="Aumentar fonte">A+</button>
+    <button type="button" class="a11y-btn" id="btnDarkMode" aria-pressed="false" title="Alternar modo escuro">🌙 Modo escuro</button>
+    <button type="button" class="a11y-btn" id="btnContrast" aria-pressed="false" title="Alternar alto contraste">◐ Alto contraste</button>
+    <select class="a11y-select" id="voiceSelect" aria-label="Escolher voz do áudio" title="Escolher voz">
+      <option value="">Voz alternativa (PT-BR)</option>
+    </select>
+  </div>
+</div>
+<div id="a11yAnnouncer" class="sr-only" aria-live="polite"></div>
+
+<header>
+  <div class="hero">
+    <div class="eyebrow">Matemática • 8º e 9º anos</div>
+    <h1>Geometria Interativa</h1>
+    <p>Explore cada conteúdo em sua própria página, altere medidas, compare resultados e avance em uma missão gamificada sobre áreas e perímetros.</p>
+    <div class="chips"><span class="chip">Visualizar</span><span class="chip">Manipular</span><span class="chip">Investigar</span><span class="chip">Aprender fazendo</span></div>
+  </div>
+</header>
+
+<nav aria-label="Navegação principal"><div class="navinner">
+<a href="#conceitos">Conceitos</a><a href="#poligonos">Polígonos</a><a href="#figuras">Figuras e fórmulas</a><a href="#laboratorio">Laboratório</a><a href="#decomposicao">Composição</a><a href="#escala">Escala</a><a href="#cavalieri">Cavalieri</a><a href="#pitagoras">Pitágoras</a><a href="#desafios">Desafios</a>
+</div></nav>
+
+<main id="conteudo">
+ <div class="page-toolbar" aria-label="Progresso da leitura">
+   <span class="page-count" id="pageCount">Página 1 de 9</span>
+   <div class="page-progress" aria-hidden="true"><span id="pageProgress"></span></div>
+   <span class="small muted" id="pageName">Conceitos fundamentais</span>
+ </div>
+
+<!-- 1. CONCEITOS -->
+<section class="learning-page" id="conceitos">
+ <div class="section-head"><div class="num">1</div><div><h2>Conceitos fundamentais</h2><p class="lead">Antes de calcular, precisamos compreender o que cada medida representa.</p></div></div>
+ <div class="grid">
+  <article class="card" data-explain="true">
+   <h3>O que é perímetro?</h3>
+   <p>Perímetro é a medida do contorno de uma figura plana. Para encontrá-lo, somamos os comprimentos de todos os lados. Em uma circunferência, o comprimento do contorno é chamado de comprimento da circunferência.</p>
+   <div class="canvas"><svg viewBox="0 0 300 150" role="img" aria-label="Retângulo com o contorno destacado"><rect x="65" y="28" width="170" height="90" fill="var(--blue2)" stroke="var(--blue)" stroke-width="8"/><text x="150" y="78" text-anchor="middle" fill="var(--ink)" font-size="15">Interior</text><text x="150" y="18" text-anchor="middle" fill="var(--blue)" font-size="12" font-weight="bold">CONTORNO</text></svg></div>
+   <p class="formula">P = soma dos lados</p>
+   <p class="small muted">Unidades de comprimento: mm, cm, m, km etc.</p>
+  </article>
+  <article class="card" data-explain="true">
+   <h3>O que é área?</h3>
+   <p>Área mede a superfície ocupada por uma figura. Podemos imaginá-la coberta por quadradinhos iguais, sem deixar espaços nem sobreposições.</p>
+   <div class="canvas"><svg viewBox="0 0 300 150" role="img" aria-label="Retângulo preenchido por quadradinhos que representam a área"><defs><pattern id="gridA" width="25" height="25" patternUnits="userSpaceOnUse"><rect width="25" height="25" fill="var(--teal2)" stroke="var(--teal)" stroke-width="1"/></pattern></defs><rect x="62" y="25" width="175" height="100" fill="url(#gridA)" stroke="var(--teal)" stroke-width="2"/><text x="150" y="78" text-anchor="middle" fill="var(--teal)" font-size="14" font-weight="bold">SUPERFÍCIE</text></svg></div>
+   <p class="formula">Área = medida da superfície</p>
+   <p class="small muted">Unidades quadradas: cm², m², km² etc.</p>
+  </article>
+ </div>
+ <div class="note"><strong>Não confunda:</strong> perímetro mede o contorno; área mede a região interna. São grandezas diferentes e usam unidades diferentes.</div>
+ <article class="card" data-explain="true">
+  <h3>Como uma figura geométrica pode ser formada?</h3>
+  <p>Podemos formar figuras juntando segmentos de reta, pontos e regiões planas. Um polígono fechado, por exemplo, é formado por segmentos que se encontram apenas nas extremidades consecutivas. Também podemos combinar figuras simples para criar figuras compostas.</p>
+  <div class="pillrow"><span class="tag">Pontos</span><span class="tag">Segmentos</span><span class="tag">Região plana</span><span class="tag green">Composição de figuras</span></div>
+  <p class="small muted">Observe como partes menores podem ser organizadas para formar uma figura maior. Essa ideia será explorada na seção de composição e decomposição.</p>
+ </article>
+</section>
+
+<!-- 2. POLÍGONOS -->
+<section class="learning-page" id="poligonos">
+ <div class="section-head"><div class="num">2</div><div><h2>Polígonos: regulares e irregulares</h2><p class="lead">Polígono é uma figura plana fechada formada por segmentos de reta.</p></div></div>
+ <div class="grid">
+  <article class="card" data-explain="true">
+   <h3>Polígono regular</h3>
+   <p>Tem todos os lados com a mesma medida e todos os ângulos internos com a mesma medida.</p>
+   <div class="canvas"><svg viewBox="0 0 260 160" role="img" aria-label="Pentágono regular"><polygon points="130,18 237,96 196,145 64,145 23,96" fill="var(--blue2)" stroke="var(--blue)" stroke-width="3"/><text x="130" y="91" text-anchor="middle" fill="var(--ink)" font-size="13">Regular</text></svg></div>
+  </article>
+  <article class="card" data-explain="true">
+   <h3>Polígono irregular</h3>
+   <p>Não possui todos os lados e ângulos internos necessariamente iguais. Basta que pelo menos uma dessas condições não seja satisfeita.</p>
+   <div class="canvas"><svg viewBox="0 0 260 160" role="img" aria-label="Polígono irregular"><polygon points="40,30 220,48 184,137 112,112 52,145" fill="var(--gold2)" stroke="var(--gold)" stroke-width="3"/><text x="130" y="87" text-anchor="middle" fill="var(--gold)" font-size="13" font-weight="bold">Irregular</text></svg></div>
+  </article>
+ </div>
+ <article class="card" data-explain="true" style="margin-top:16px">
+  <h3>Classificação pelo número de lados</h3>
+  <div class="grid three">
+   <div><span class="tag">3 lados</span><p><strong>Triângulo</strong></p></div>
+   <div><span class="tag">4 lados</span><p><strong>Quadrilátero</strong></p></div>
+   <div><span class="tag">5 lados</span><p><strong>Pentágono</strong></p></div>
+   <div><span class="tag">6 lados</span><p><strong>Hexágono</strong></p></div>
+   <div><span class="tag">7 lados</span><p><strong>Heptágono</strong></p></div>
+   <div><span class="tag">8 lados</span><p><strong>Octógono</strong></p></div>
+  </div>
+  <p class="small muted">A circunferência não é um polígono, pois seu contorno é curvo, e não formado por segmentos de reta.</p>
+ </article>
+</section>
+
+<!-- 3. FIGURAS E FÓRMULAS -->
+<section class="learning-page" id="figuras">
+ <div class="section-head"><div class="num">3</div><div><h2>Área e perímetro das principais figuras</h2><p class="lead">Selecione uma figura para consultar suas medidas e fórmulas.</p></div></div>
+ <article class="card">
+  <div class="controls"><div class="control" style="min-width:220px"><label for="shapeSelect">Figura geométrica</label><select id="shapeSelect"><option value="square">Quadrado</option><option value="rectangle">Retângulo</option><option value="triangle">Triângulo</option><option value="parallelogram">Paralelogramo</option><option value="trapezoid">Trapézio</option><option value="rhombus">Losango</option><option value="circle">Círculo e circunferência</option><option value="regular">Polígono regular</option></select></div></div>
+  <div class="grid">
+   <div><div id="shapeDrawing" class="canvas" aria-label="Desenho ilustrativo da figura"></div><p class="legend" id="shapeLegend">Medidas ilustrativas, não em escala.</p></div>
+   <div data-explain="true"><div id="shapeDescription"></div><div class="note" id="shapeFormula"></div></div>
+  </div>
+ </article>
+</section>
+
+<!-- 4. LABORATÓRIO -->
+<section class="learning-page" id="laboratorio">
+ <div class="section-head"><div class="num">4</div><div><h2>Laboratório: área e perímetro são independentes?</h2><p class="lead">Altere as dimensões dos retângulos e observe o que acontece.</p></div></div>
+ <div class="grid">
+  <article class="card">
+   <h3>Retângulo A</h3>
+   <div class="controls">
+    <div class="control"><label for="aWidth">Comprimento (m)</label><input id="aWidth" type="number" min="0.01" step="any" value="8"></div>
+    <div class="control"><label for="aHeight">Largura (m)</label><input id="aHeight" type="number" min="0.01" step="any" value="4"></div>
+   </div>
+   <div class="canvas" id="rectA"></div><div class="metrics"><div class="metric"><span>Área</span><strong id="areaA">32 m²</strong></div><div class="metric"><span>Perímetro</span><strong id="perA">24 m</strong></div></div>
+  </article>
+  <article class="card">
+   <h3>Retângulo B</h3>
+   <div class="controls">
+    <div class="control"><label for="bWidth">Comprimento (m)</label><input id="bWidth" type="number" min="0.01" step="any" value="16"></div>
+    <div class="control"><label for="bHeight">Largura (m)</label><input id="bHeight" type="number" min="0.01" step="any" value="2"></div>
+   </div>
+   <div class="canvas" id="rectB"></div><div class="metrics"><div class="metric"><span>Área</span><strong id="areaB">32 m²</strong></div><div class="metric"><span>Perímetro</span><strong id="perB">36 m</strong></div></div>
+  </article>
+ </div>
+ <article class="card" data-explain="true" style="margin-top:16px">
+  <h3>O que você observou?</h3>
+  <p id="comparisonText" aria-live="polite">Os dois retângulos têm a mesma área, mas perímetros diferentes. Portanto, conhecer a área não determina sozinho o perímetro.</p>
+  <p class="muted small">Experimente alterar os valores. Você pode encontrar figuras com a mesma área e perímetros diferentes ou com o mesmo perímetro e áreas diferentes.</p>
+  <button class="btn secondary" id="resetRects" type="button">Restaurar exemplo inicial</button>
+ </article>
+</section>
+
+<!-- 5. COMPOSIÇÃO -->
+<section class="learning-page" id="decomposicao">
+ <div class="section-head"><div class="num">5</div><div><h2>Composição, decomposição e conservação da área</h2><p class="lead">Uma figura pode ser dividida em partes ou reorganizada sem que sua área mude, desde que nenhuma parte seja perdida, acrescentada ou sobreposta.</p></div></div>
+ <div class="grid">
+  <article class="card" data-explain="true">
+   <h3>Decomposição e aditividade</h3>
+   <p>Ao dividir uma figura em partes que não se sobrepõem, a área total é a soma das áreas das partes.</p>
+   <div class="canvas"><svg viewBox="0 0 300 160" role="img" aria-label="Retângulo dividido em duas partes"><rect x="45" y="28" width="210" height="105" fill="var(--blue2)" stroke="var(--blue)" stroke-width="2"/><path d="M150 28V133" stroke="var(--blue)" stroke-width="3"/><text x="97" y="85" text-anchor="middle" fill="var(--ink)">A₁</text><text x="202" y="85" text-anchor="middle" fill="var(--ink)">A₂</text></svg></div>
+   <p class="formula">A total = A₁ + A₂</p>
+  </article>
+  <article class="card" data-explain="true">
+   <h3>Equidecomposição e conservação</h3>
+   <p>Se cortarmos uma figura em partes e reorganizarmos exatamente as mesmas peças, sem sobreposição nem espaços novos, a área permanece igual. A forma pode mudar; a área total, não.</p>
+   <div class="canvas"><svg viewBox="0 0 300 160" role="img" aria-label="Duas formas reorganizadas com peças equivalentes"><rect x="25" y="42" width="92" height="70" fill="var(--blue2)" stroke="var(--blue)" stroke-width="2"/><path d="M71 42V112" stroke="var(--blue)" stroke-width="2"/><path d="M135 77H164" stroke="var(--teal)" stroke-width="3"/><path d="M157 70L165 77L157 84" fill="none" stroke="var(--teal)" stroke-width="3"/><rect x="181" y="42" width="46" height="70" fill="var(--blue2)" stroke="var(--blue)" stroke-width="2"/><rect x="227" y="42" width="46" height="70" fill="var(--teal2)" stroke="var(--blue)" stroke-width="2"/><text x="150" y="140" text-anchor="middle" fill="var(--muted)" font-size="11">Mesmas partes, outra organização</text></svg></div>
+   <p class="formula">Área antes = área depois</p>
+  </article>
+ </div>
+ <article class="card" style="margin-top:16px">
+  <h3>Experimente a aditividade da área</h3>
+  <p>Um retângulo foi dividido em dois retângulos lado a lado. Digite diretamente qualquer medida positiva, inclusive valores decimais e maiores que os exemplos. A parte B ocupa o restante da largura total.</p>
+  <div class="controls">
+   <div class="control"><label for="totalWidth">Largura total (unidades)</label><input id="totalWidth" type="number" step="any" inputmode="decimal" value="12"></div>
+   <div class="control"><label for="partWidth">Largura da parte A</label><input id="partWidth" type="number" step="any" inputmode="decimal" value="5"></div>
+   <div class="control"><label for="partHeight">Altura</label><input id="partHeight" type="number" step="any" inputmode="decimal" value="4"></div>
+  </div>
+  <div class="canvas" id="decompDrawing"></div>
+  <div class="metrics"><div class="metric"><span>Área A</span><strong id="partAreaA">20 u²</strong></div><div class="metric"><span>Área B</span><strong id="partAreaB">28 u²</strong></div><div class="metric"><span>Área total</span><strong id="partAreaTotal">48 u²</strong></div></div>
+  <p class="small muted" id="additivityCheck" aria-live="polite">20 + 28 = 48 unidades quadradas.</p>
+ </article>
+</section>
+
+<!-- 6. ESCALA -->
+<section class="learning-page" id="escala">
+ <div class="section-head"><div class="num">6</div><div><h2>Semelhança e efeito de escala</h2><p class="lead">Quando ampliamos ou reduzimos uma figura mantendo sua forma, todas as medidas lineares são multiplicadas pela mesma razão.</p></div></div>
+ <article class="card">
+  <div class="controls"><div class="control"><label for="scaleFactor">Razão de semelhança (k)</label><input id="scaleFactor" type="number" min="0.5" max="4" step="0.5" value="2"></div></div>
+  <div class="grid">
+   <div class="canvas" id="scaleDrawing"></div>
+   <div data-explain="true">
+    <h3>Como muda a escala?</h3>
+    <div class="metrics"><div class="metric"><span>Lado original</span><strong>3 cm</strong></div><div class="metric"><span>Lado ampliado</span><strong id="scaledSide">6 cm</strong></div><div class="metric"><span>Perímetro ampliado</span><strong id="scaledPer">24 cm</strong></div><div class="metric"><span>Área ampliada</span><strong id="scaledArea">36 cm²</strong></div></div>
+    <div class="note" id="scaleExplanation">Com k = 2, os comprimentos e o perímetro são multiplicados por 2; a área é multiplicada por 2² = 4.</div>
+    <p class="small muted">Em figuras semelhantes: perímetro novo = k × perímetro original; área nova = k² × área original.</p>
+   </div>
+  </div>
+ </article>
+</section>
+
+<!-- 7. CAVALIERI -->
+<section class="learning-page" id="cavalieri">
+ <div class="section-head"><div class="num">7</div><div><h2>Princípio de Cavalieri no plano</h2><p class="lead">Uma maneira de comparar áreas observando cortes paralelos.</p></div></div>
+ <article class="card" data-explain="true">
+  <h3>O que diz o Princípio de Cavalieri?</h3>
+  <p>Considere duas regiões planas entre as mesmas retas paralelas. Se toda reta paralela a essas retas, ao atravessar as regiões na mesma posição, determina segmentos de comprimentos iguais, então as duas regiões têm áreas iguais.</p>
+  <div class="grid">
+   <div class="canvas"><svg viewBox="0 0 300 190" role="img" aria-label="Duas regiões com cortes horizontais de comprimentos correspondentes"><path d="M28 155 L62 35 L115 35 L149 155 Z" fill="var(--blue2)" stroke="var(--blue)" stroke-width="2"/><path d="M176 155 L210 35 L263 35 L297 155 Z" fill="var(--teal2)" stroke="var(--teal)" stroke-width="2"/><g stroke="var(--gold)" stroke-dasharray="4 3"><path d="M45 95H132"/><path d="M54 65H123"/><path d="M36 125H141"/><path d="M193 95H280"/><path d="M202 65H271"/><path d="M184 125H289"/></g><text x="88" y="178" text-anchor="middle" font-size="11" fill="var(--blue)">Região A</text><text x="237" y="178" text-anchor="middle" font-size="11" fill="var(--teal)">Região B</text></svg></div>
+   <div>
+    <h3>Ideia principal</h3>
+    <ul><li>Os cortes são paralelos entre si.</li><li>Em cada altura, os segmentos correspondentes têm o mesmo comprimento.</li><li>Assim, as áreas das regiões são iguais.</li></ul>
+    <div class="note warning"><strong>Atenção:</strong> não basta comparar apenas a largura de um único corte. A condição deve valer para todos os cortes paralelos correspondentes.</div>
+   </div>
+  </div>
+ </article>
+</section>
+
+<!-- 8. PITÁGORAS -->
+<section class="learning-page" id="pitagoras">
+ <div class="section-head"><div class="num">8</div><div><h2>Teorema de Pitágoras</h2><p class="lead">Em todo triângulo retângulo, o quadrado da hipotenusa é igual à soma dos quadrados dos catetos.</p></div></div>
+ <article class="card">
+  <div class="controls">
+   <div class="control"><label for="catA">Cateto a</label><input id="catA" type="number" min="0.01" step="any" value="3"></div>
+   <div class="control"><label for="catB">Cateto b</label><input id="catB" type="number" min="0.01" step="any" value="4"></div>
+  </div>
+  <div class="grid">
+   <div class="canvas" id="pythDrawing"></div>
+   <div data-explain="true">
+    <h3>Relação entre catetos e hipotenusa</h3>
+    <div class="metrics"><div class="metric"><span>Cateto a</span><strong id="pyA">3</strong></div><div class="metric"><span>Cateto b</span><strong id="pyB">4</strong></div><div class="metric"><span>Hipotenusa c</span><strong id="pyC">5</strong></div></div>
+    <p class="formula">a² + b² = c²</p>
+    <p id="pySteps" aria-live="polite">3² + 4² = 5² → 9 + 16 = 25.</p>
+    <p class="small muted">A hipotenusa é o lado oposto ao ângulo reto e é sempre o maior lado do triângulo retângulo.</p>
+   </div>
+  </div>
+ </article>
+</section>
+
+<!-- 9. DESAFIOS -->
+<section class="learning-page" id="desafios">
+  <div class="section-head">
+    <div class="num">9</div>
+    <div><h2>Missão Geometria: suba de nível!</h2>
+    <p class="lead">Responda aos desafios, ganhe XP e avance pelas fases. Cada resposta recebe feedback na hora.</p></div>
+  </div>
+  <div class="game-shell">
+    <div class="game-top">
+      <div><div class="eyebrow">Modo aventura</div><h2 style="color:#fff;margin:4px 0">Desafio dos Exploradores</h2></div>
+      <div class="game-badge">🏆 Missão em andamento</div>
+    </div>
+    <div class="game-top" style="margin-top:18px">
+      <div class="game-stat"><span>NÍVEL</span><strong id="gameLevel">1</strong></div>
+      <div class="game-stat"><span>XP</span><strong id="gameXP">0</strong></div>
+      <div class="game-stat"><span>ACERTOS</span><strong id="gameHits">0</strong></div>
+      <div class="game-stat"><span>SEQUÊNCIA</span><strong id="gameStreak">0 🔥</strong></div>
+    </div>
+    <div class="level-track" id="levelTrack">
+      <span class="level-dot current">1 · Explorador</span>
+      <span class="level-dot">2 · Construtor</span>
+      <span class="level-dot">3 · Estrategista</span>
+      <span class="level-dot">4 · Analista</span>
+      <span class="level-dot">5 · Mestre</span>
+      <span class="level-dot">6 · Lenda</span>
+    </div>
+    <div class="game-progress"><span id="gameProgress"></span></div>
+    <div class="game-top"><strong id="gameStage">FASE 1 · Conceitos fundamentais</strong><span id="gameQuestionCount">Pergunta 1 de 30</span></div>
+    <div class="game-question" id="gameQuestionPanel">
+      <span class="tag" id="gameTopic">Aquecimento</span>
+      <h3 id="gamePrompt" data-explain="true">Preparando sua missão...</h3>
+      <div class="game-options" id="gameOptions"></div>
+      <div class="game-feedback" id="gameFeedback" aria-live="polite"></div>
+      <div class="game-footer">
+        <span class="small muted" id="gameHint">Escolha uma alternativa para responder.</span>
+        <button class="btn" id="gameNext" type="button" disabled>Próxima fase →</button>
+      </div>
+    </div>
+    <div class="game-complete" id="gameComplete" hidden>
+      <div class="trophy">🏆</div>
+      <h2 style="color:#fff">Missão concluída!</h2>
+      <p id="gameFinalText">Você completou todos os desafios.</p>
+      <button class="btn gold" id="gameRestart" type="button">Jogar novamente ↻</button>
+    </div>
+  </div>
+</section>
+
+ <div class="page-bottom">
+   <button class="btn secondary" id="previousPage" type="button">← Página anterior</button>
+   <button class="btn" id="nextPage" type="button">Próxima página →</button>
+ </div>
+</main>
+
+<footer>
+ <p><strong>Geometria Interativa — Áreas e Perímetros</strong></p>
+ <p class="small">Recurso didático para explorar, manipular e investigar figuras planas. Confira sempre as unidades e explique como chegou às suas conclusões.</p>
+ <p class="small"><strong>Produzido por:</strong> Jamile Abreu, Aline Vasconcelos, Arthunael, Kauê e Patrick.</p>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => Number.isInteger(n) ? String(n) : Number(n.toFixed(2)).toString();
+
+/* =========================================================
+   ÁUDIO NAS EXPLICAÇÕES DE TODAS AS PÁGINAS + TROCA DE VOZ
+   ========================================================= */
+let activeAudioBtn = null;
+let hoverTimer = null;
+let availableVoices = [];
+let selectedVoiceURI = '';
+
+function populateVoices() {
+  if (!('speechSynthesis' in window)) return;
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices.length) return;
+
+  const ptVoices = voices.filter(v => /pt/i.test(v.lang));
+  availableVoices = ptVoices.length ? ptVoices : voices;
+
+  const select = $('voiceSelect');
+  if (!select) return;
+  const prevVal = selectedVoiceURI || select.value;
+  select.innerHTML = '<option value="">Voz alternativa (PT-BR)</option>';
+
+  availableVoices.forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v.voiceURI;
+    opt.textContent = v.name.replace(/Microsoft |Google /i, '');
+    select.appendChild(opt);
+  });
+
+  if (!prevVal && availableVoices.length > 1) {
+    const alt =
+      availableVoices.find(v => /google|natural|francisca|antonio|daniel|luciana|vitoria|vitória/i.test(v.name) && !v.default) ||
+      availableVoices.find(v => !v.default) ||
+      availableVoices[1];
+    if (alt) {
+      selectedVoiceURI = alt.voiceURI;
+      select.value = alt.voiceURI;
+    }
+  } else if (prevVal) {
+    select.value = prevVal;
+  }
+}
+
+function getChosenVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices();
+  if (selectedVoiceURI) {
+    const found = voices.find(v => v.voiceURI === selectedVoiceURI);
+    if (found) return found;
+  }
+  const ptVoices = voices.filter(v => /pt/i.test(v.lang));
+  return ptVoices.find(v => !v.default) || ptVoices[0] || null;
+}
+
+if ('speechSynthesis' in window) {
+  populateVoices();
+  window.speechSynthesis.onvoiceschanged = populateVoices;
+}
+
+$('voiceSelect')?.addEventListener('change', e => {
+  selectedVoiceURI = e.target.value;
+  try { localStorage.setItem('geo_voice_uri', selectedVoiceURI); } catch (err) {}
+});
+
+function stopSpeech() {
+  clearTimeout(hoverTimer);
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  if (activeAudioBtn) {
+    activeAudioBtn.removeAttribute('data-speaking');
+    activeAudioBtn.title = 'Passe o mouse para ouvir';
+    activeAudioBtn = null;
+  }
+}
+
+function speakText(text, btn) {
+  if (!('speechSynthesis' in window)) return;
+  const cleanText = (text || '').replace(/\s+/g, ' ').trim();
+  if (!cleanText) return;
+
+  const sameBtn = activeAudioBtn === btn && window.speechSynthesis.speaking;
+  stopSpeech();
+  if (sameBtn) return;
+
+  const utter = new SpeechSynthesisUtterance(cleanText);
+  utter.lang = 'pt-BR';
+  utter.rate = 0.98;
+  const chosen = getChosenVoice();
+  if (chosen) utter.voice = chosen;
+
+  activeAudioBtn = btn;
+  btn.setAttribute('data-speaking', 'true');
+  btn.title = 'Lendo... (clique ou tire o mouse para parar)';
+
+  utter.onend = () => {
+    if (activeAudioBtn === btn) stopSpeech();
+  };
+  utter.onerror = () => {
+    if (activeAudioBtn === btn) stopSpeech();
+  };
+
+  window.speechSynthesis.speak(utter);
+}
+
+function createAudioButton(getTextFn, ariaLabel = 'Ouvir explicação') {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'tts-btn';
+  btn.textContent = '🔊';
+  btn.setAttribute('aria-label', ariaLabel);
+  btn.title = 'Passe o mouse para ouvir';
+
+  btn.addEventListener('mouseenter', () => {
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(() => {
+      speakText(getTextFn(), btn);
+    }, 150);
+  });
+
+  btn.addEventListener('mouseleave', () => {
+    clearTimeout(hoverTimer);
+    if (activeAudioBtn === btn) stopSpeech();
+  });
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    clearTimeout(hoverTimer);
+    speakText(getTextFn(), btn);
+  });
+
+  return btn;
+}
+
+function attachExplanationAudioButtons() {
+  document.querySelectorAll('[data-explain="true"]').forEach(box => {
+    if (box.dataset.hasAudio) return;
+
+    if (box.id === 'gamePrompt') {
+      box.dataset.hasAudio = 'true';
+      box.appendChild(createAudioButton(() => {
+        const q = gameQuestions[gameIndex];
+        return q ? q.q : '';
+      }, 'Ouvir enunciado'));
+      return;
+    }
+
+    const heading = box.querySelector('h3');
+    const target = heading || box;
+    if (target.querySelector('.tts-btn')) return;
+
+    const getBoxText = () => {
+      const clone = box.cloneNode(true);
+      clone.querySelectorAll('.tts-btn, button, input, select').forEach(el => el.remove());
+      return clone.textContent;
+    };
+
+    box.dataset.hasAudio = 'true';
+    target.appendChild(createAudioButton(getBoxText, `Ouvir ${target.textContent.trim() || 'explicação'}`));
+  });
+}
+
+/* =========================================================
+   AJUSTES DE VISUALIZAÇÃO (FONTE, MODO ESCURO, ALTO CONTRASTE)
+   ========================================================= */
+const a11yState = {
+  fontScale: 1,
+  dark: false,
+  contrast: false
+};
+
+function announceA11y(msg) {
+  const el = $('a11yAnnouncer');
+  if (!el) return;
+  el.textContent = '';
+  setTimeout(() => { el.textContent = msg; }, 50);
+}
+
+function applyA11y() {
+  const root = document.documentElement;
+  root.style.setProperty('--font-scale', a11yState.fontScale);
+  $('btnFontReset').textContent = `A (${Math.round(a11yState.fontScale * 100)}%)`;
+
+  if (a11yState.dark) root.setAttribute('data-theme', 'dark');
+  else root.removeAttribute('data-theme');
+  $('btnDarkMode').setAttribute('aria-pressed', String(a11yState.dark));
+
+  if (a11yState.contrast) root.setAttribute('data-contrast', 'high');
+  else root.removeAttribute('data-contrast');
+  $('btnContrast').setAttribute('aria-pressed', String(a11yState.contrast));
+
+  try { localStorage.setItem('geo_a11y', JSON.stringify(a11yState)); } catch (e) {}
+}
+
+function initA11y() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('geo_a11y'));
+    if (saved) {
+      if (typeof saved.fontScale === 'number') a11yState.fontScale = saved.fontScale;
+      if (typeof saved.dark === 'boolean') a11yState.dark = saved.dark;
+      if (typeof saved.contrast === 'boolean') a11yState.contrast = saved.contrast;
+    }
+    const savedVoice = localStorage.getItem('geo_voice_uri');
+    if (savedVoice) selectedVoiceURI = savedVoice;
+  } catch (e) {}
+  applyA11y();
+
+  $('btnFontInc').addEventListener('click', () => {
+    a11yState.fontScale = Math.min(1.35, Number((a11yState.fontScale + 0.1).toFixed(2)));
+    applyA11y();
+    announceA11y(`Tamanho da fonte aumentado para ${Math.round(a11yState.fontScale * 100)}%`);
+  });
+
+  $('btnFontDec').addEventListener('click', () => {
+    a11yState.fontScale = Math.max(0.85, Number((a11yState.fontScale - 0.1).toFixed(2)));
+    applyA11y();
+    announceA11y(`Tamanho da fonte diminuído para ${Math.round(a11yState.fontScale * 100)}%`);
+  });
+
+  $('btnFontReset').addEventListener('click', () => {
+    a11yState.fontScale = 1;
+    applyA11y();
+    announceA11y('Tamanho da fonte restaurado para 100%');
+  });
+
+  $('btnDarkMode').addEventListener('click', () => {
+    a11yState.dark = !a11yState.dark;
+    applyA11y();
+    announceA11y(a11yState.dark ? 'Modo escuro ativado' : 'Modo escuro desativado');
+  });
+
+  $('btnContrast').addEventListener('click', () => {
+    a11yState.contrast = !a11yState.contrast;
+    applyA11y();
+    announceA11y(a11yState.contrast ? 'Alto contraste ativado' : 'Alto contraste desativado');
+  });
+}
+initA11y();
+
+/* =========================================================
+   LABORATÓRIO E SIMULAÇÕES
+   ========================================================= */
+function rectSVG(w,h,label){
+ const scale=Math.min(220/w,125/h), rw=w*scale, rh=h*scale, x=(300-rw)/2, y=(155-rh)/2;
+ return `<svg viewBox="0 0 300 170" role="img" aria-label="${label}: retângulo de ${w} por ${h}"><rect x="${x}" y="${y}" width="${rw}" height="${rh}" fill="var(--blue2)" stroke="var(--blue)" stroke-width="3"/><text x="150" y="${Math.max(15,y-8)}" text-anchor="middle" font-size="12" fill="var(--blue)">${w}</text><text x="${Math.min(292,x+rw+12)}" y="85" text-anchor="middle" font-size="12" fill="var(--blue)">${h}</text></svg>`;
+}
+function updateRects(){
+  const vals=[['aWidth','aHeight','rectA','areaA','perA'],['bWidth','bHeight','rectB','areaB','perB']];
+  const results=[];
+  vals.forEach(v=>{
+   const w=Number($(v[0]).value),h=Number($(v[1]).value);
+   if(!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0){
+     $(v[3]).textContent='—';$(v[4]).textContent='—';
+     $(v[2]).innerHTML='<p class="muted small">Digite valores maiores que zero para visualizar o retângulo.</p>';
+     results.push(null);return;
+   }
+   const area=w*h,per=2*(w+h);
+   $(v[2]).innerHTML=rectSVG(w,h,'Retângulo');$(v[3]).textContent=fmt(area)+' m²';$(v[4]).textContent=fmt(per)+' m';
+   results.push({area,per,w,h});
+  });
+  if(results.some(r=>!r)){ $('comparisonText').textContent='Preencha as quatro medidas com números maiores que zero para comparar os retângulos.'; return; }
+  const [a,b]=results;
+  let msg='';
+  if(a.area===b.area && a.per===b.per) msg='Os retângulos têm a mesma área e o mesmo perímetro. Experimente modificar uma dimensão.';
+  else if(a.area===b.area) msg='Os dois retângulos têm a mesma área, mas perímetros diferentes. A área não determina sozinha o perímetro.';
+  else if(a.per===b.per) msg='Os dois retângulos têm o mesmo perímetro, mas áreas diferentes. O perímetro não determina sozinho a área.';
+  else msg='Os retângulos têm áreas e perímetros diferentes. Continue experimentando para investigar outras relações.';
+  $('comparisonText').textContent=msg;
+}
+['aWidth','aHeight','bWidth','bHeight'].forEach(id=>$(id).addEventListener('input',updateRects));
+$('resetRects').addEventListener('click',()=>{[['aWidth',8],['aHeight',4],['bWidth',16],['bHeight',2]].forEach(([id,v])=>$(id).value=v);updateRects();});
+
+const shapeData={
+ square:{name:'Quadrado',desc:'Quatro lados iguais e quatro ângulos retos.',formula:'Área: A = lado × lado. Perímetro: P = 4 × lado.',svg:'<rect x="85" y="20" width="130" height="130" fill="var(--blue2)" stroke="var(--blue)" stroke-width="3"/>'},
+ rectangle:{name:'Retângulo',desc:'Quatro ângulos retos; os lados opostos têm a mesma medida.',formula:'Área: A = base × altura. Perímetro: P = 2 × (base + altura).',svg:'<rect x="45" y="40" width="210" height="95" fill="var(--blue2)" stroke="var(--blue)" stroke-width="3"/>'},
+ triangle:{name:'Triângulo',desc:'Polígono com três lados. A altura é perpendicular à base escolhida.',formula:'Área: A = (base × altura) ÷ 2. Perímetro: soma dos três lados.',svg:'<polygon points="150,20 45,145 255,145" fill="var(--teal2)" stroke="var(--teal)" stroke-width="3"/><path d="M150 20V145" stroke="var(--teal)" stroke-dasharray="5 4"/>'},
+ parallelogram:{name:'Paralelogramo',desc:'Quadrilátero com dois pares de lados opostos paralelos.',formula:'Área: A = base × altura perpendicular. Perímetro: P = 2 × (base + lado).',svg:'<polygon points="85,35 250,35 205,140 40,140" fill="var(--blue2)" stroke="var(--blue)" stroke-width="3"/><path d="M85 35V140" stroke="var(--blue)" stroke-dasharray="5 4"/>'},
+ trapezoid:{name:'Trapézio',desc:'Quadrilátero que possui um par de lados paralelos, chamados bases.',formula:'Área: A = (base maior + base menor) × altura ÷ 2. Perímetro: soma dos quatro lados.',svg:'<polygon points="85,35 215,35 265,140 35,140" fill="var(--gold2)" stroke="var(--gold)" stroke-width="3"/>'},
+ rhombus:{name:'Losango',desc:'Quadrilátero com quatro lados iguais. Suas diagonais são perpendiculares.',formula:'Área: A = (diagonal maior × diagonal menor) ÷ 2. Perímetro: P = 4 × lado.',svg:'<polygon points="150,15 245,85 150,155 55,85" fill="var(--teal2)" stroke="var(--teal)" stroke-width="3"/><path d="M55 85H245M150 15V155" stroke="var(--teal)" stroke-dasharray="5 4"/>'},
+ circle:{name:'Círculo e circunferência',desc:'Círculo é a região plana limitada pela circunferência. A circunferência é o contorno.',formula:'Área do círculo: A = π × raio². Comprimento da circunferência: C = 2 × π × raio.',svg:'<circle cx="150" cy="85" r="66" fill="var(--blue2)" stroke="var(--blue)" stroke-width="3"/><path d="M150 85H216" stroke="var(--blue)" stroke-width="2"/><text x="182" y="78" fill="var(--blue)" font-size="12">r</text>'},
+ regular:{name:'Polígono regular',desc:'Polígono com lados e ângulos internos congruentes. O perímetro é o número de lados multiplicado pela medida de cada lado.',formula:'Área: A = (perímetro × apótema) ÷ 2. Perímetro: P = número de lados × lado.',svg:'<polygon points="150,15 226,70 197,155 103,155 74,70" fill="var(--blue2)" stroke="var(--blue)" stroke-width="3"/><path d="M150 85V155" stroke="var(--blue)" stroke-dasharray="5 4"/>'}
+};
+function updateShape(){
+ const d=shapeData[$('shapeSelect').value];
+ $('shapeDrawing').innerHTML=`<svg viewBox="0 0 300 175" role="img" aria-label="Ilustração de ${d.name}">${d.svg}</svg>`;
+ $('shapeDescription').innerHTML=`<h3>${d.name}</h3><p>${d.desc}</p>`;
+ $('shapeFormula').textContent=d.formula;
+ const descBox = $('shapeDescription').parentElement;
+ if (descBox) {
+   descBox.querySelectorAll('.tts-btn').forEach(b => b.remove());
+   delete descBox.dataset.hasAudio;
+   const h3 = $('shapeDescription').querySelector('h3');
+   if (h3) {
+     descBox.dataset.hasAudio = 'true';
+     h3.appendChild(createAudioButton(() => `${d.name}. ${d.desc}. ${d.formula}`, `Ouvir ${d.name}`));
+   }
+ }
+}
+$('shapeSelect').addEventListener('change',updateShape);updateShape();
+
+function updateDecomp(){
+ const total=Number($('totalWidth').value),h=Number($('partHeight').value),a=Number($('partWidth').value);
+ const validTotal=Number.isFinite(total)&&total>0;
+ const validHeight=Number.isFinite(h)&&h>0;
+ const validPart=Number.isFinite(a)&&a>0;
+ const valid=validTotal&&validHeight&&validPart&&a<total;
+ if(!valid){
+   $('partAreaA').textContent='—';$('partAreaB').textContent='—';$('partAreaTotal').textContent='—';
+   $('decompDrawing').innerHTML='<p class="muted small">Digite números positivos e confira se a largura da parte A é menor que a largura total. A parte B corresponde ao restante.</p>';
+   $('additivityCheck').textContent='Para formar as duas partes, a largura de A precisa ser positiva e menor que a largura total; altura e largura total também devem ser positivas.';
+   return;
+ }
+ const b=total-a,aa=a*h,ab=b*h,totalArea=total*h;
+ const scale=Math.min(240/total,100/h),x=(300-total*scale)/2,y=(145-h*scale)/2;
+ const aw=a*scale,bw=b*scale,hh=h*scale;
+ $('decompDrawing').innerHTML=`<svg viewBox="0 0 300 170" role="img" aria-label="Retângulo de largura ${fmt(total)} e altura ${fmt(h)}, dividido nas partes A e B"><rect x="${x}" y="${y}" width="${aw}" height="${hh}" fill="var(--blue2)" stroke="var(--blue)" stroke-width="2"/><rect x="${x+aw}" y="${y}" width="${bw}" height="${hh}" fill="var(--teal2)" stroke="var(--teal)" stroke-width="2"/><text x="${x+aw/2}" y="${y+hh/2}" text-anchor="middle" fill="var(--ink)" font-size="13">A</text><text x="${x+aw+bw/2}" y="${y+hh/2}" text-anchor="middle" fill="var(--ink)" font-size="13">B</text></svg>`;
+ $('partAreaA').textContent=fmt(aa)+' u²';$('partAreaB').textContent=fmt(ab)+' u²';$('partAreaTotal').textContent=fmt(totalArea)+' u²';
+ $('additivityCheck').textContent=`${fmt(aa)} + ${fmt(ab)} = ${fmt(totalArea)} unidades quadradas. A área total é a soma das áreas das partes.`;
+}
+['totalWidth','partWidth','partHeight'].forEach(id=>$(id).addEventListener('input',updateDecomp));updateDecomp();
+
+function updateScale(){
+ const k=Number($('scaleFactor').value);
+ const safe=Math.max(.5,Math.min(4,Number.isFinite(k)?k:2));$('scaleFactor').value=safe;
+ const side=3*safe,per=12*safe,area=9*safe*safe;
+ $('scaledSide').textContent=fmt(side)+' cm';$('scaledPer').textContent=fmt(per)+' cm';$('scaledArea').textContent=fmt(area)+' cm²';
+ $('scaleExplanation').textContent=`Com k = ${fmt(safe)}, os comprimentos e o perímetro são multiplicados por ${fmt(safe)}; a área é multiplicada por k² = ${fmt(safe*safe)}.`;
+ const visualUnit=110/Math.max(1,48*safe),s1=48*visualUnit,s2=48*safe*visualUnit,y=125,x1=38,x2=150;
+ $('scaleDrawing').innerHTML=`<svg viewBox="0 0 300 170" role="img" aria-label="Comparação entre quadrado original e quadrado ampliado"><rect x="${x1}" y="${y-s1}" width="${s1}" height="${s1}" fill="var(--blue2)" stroke="var(--blue)" stroke-width="2"/><rect x="${x2}" y="${y-s2}" width="${s2}" height="${s2}" fill="var(--teal2)" stroke="var(--teal)" stroke-width="2"/><text x="${x1+s1/2}" y="145" text-anchor="middle" fill="var(--ink)" font-size="11">Original</text><text x="${x2+s2/2}" y="145" text-anchor="middle" fill="var(--ink)" font-size="11">Escala k</text></svg>`;
+}
+$('scaleFactor').addEventListener('input',updateScale);updateScale();
+
+function updatePyth(){
+ const a=Number($('catA').value),b=Number($('catB').value);
+  if(!Number.isFinite(a)||!Number.isFinite(b)||a<=0||b<=0){
+    $('pyA').textContent='—';$('pyB').textContent='—';$('pyC').textContent='—';
+    $('pySteps').textContent='Digite valores maiores que zero para calcular.';
+    $('pythDrawing').innerHTML='';return;
+  }
+  const c=Math.sqrt(a*a+b*b);
+ $('pyA').textContent=fmt(a);$('pyB').textContent=fmt(b);$('pyC').textContent=fmt(c);
+ $('pySteps').textContent=`${fmt(a)}² + ${fmt(b)}² = c² → ${fmt(a*a)} + ${fmt(b*b)} = ${fmt(a*a+b*b)}; c = √${fmt(a*a+b*b)} = ${fmt(c)}.`;
+ const s=Math.min(190/a,115/b),x=55,y=140,aw=a*s,bh=b*s;
+ $('pythDrawing').innerHTML=`<svg viewBox="0 0 300 175" role="img" aria-label="Triângulo retângulo com catetos ${a} e ${b} e hipotenusa ${fmt(c)}"><path d="M${x} ${y} L${x+aw} ${y} L${x+aw} ${y-bh} Z" fill="var(--blue2)" stroke="var(--blue)" stroke-width="3"/><path d="M${x+aw-12} ${y} V${y-12} H${x+aw}" fill="none" stroke="var(--blue)" stroke-width="2"/><text x="${x+aw/2}" y="${y+17}" text-anchor="middle" fill="var(--ink)" font-size="12">a = ${a}</text><text x="${x+aw+12}" y="${y-bh/2}" fill="var(--ink)" font-size="12">b = ${b}</text><text x="${x+aw/2+7}" y="${y-bh/2-8}" fill="var(--ink)" font-size="12">c = ${fmt(c)}</text></svg>`;
+}
+['catA','catB'].forEach(id=>$(id).addEventListener('input',updatePyth));updatePyth();
+
+/* =========================================================
+   NAVEGAÇÃO ENTRE PÁGINAS + ATALHOS DE TECLADO
+   ========================================================= */
+const pageIds=['conceitos','poligonos','figuras','laboratorio','decomposicao','escala','cavalieri','pitagoras','desafios'];
+const pageNames=['Conceitos fundamentais','Polígonos','Figuras e fórmulas','Laboratório','Composição e decomposição','Escala','Cavalieri','Pitágoras','Missão Geometria'];
+let currentPage=0;
+function showPage(index){
+  stopSpeech();
+  currentPage=Math.max(0,Math.min(pageIds.length-1,index));
+  document.querySelectorAll('.learning-page').forEach((page,i)=>page.classList.toggle('active',i===currentPage));
+  document.querySelectorAll('.navinner a').forEach((link,i)=>{
+    if(i===currentPage) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
+  });
+  $('pageCount').textContent=`Página ${currentPage+1} de ${pageIds.length}`;
+  $('pageName').textContent=pageNames[currentPage];
+  $('pageProgress').style.width=((currentPage+1)/pageIds.length*100)+'%';
+  $('previousPage').disabled=currentPage===0;
+  $('previousPage').style.opacity=currentPage===0?'.45':'1';
+  $('nextPage').textContent=currentPage===pageIds.length-1?'Voltar ao início ↺':'Próxima página →';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.navinner a').forEach((link,i)=>link.addEventListener('click',e=>{
+  e.preventDefault();showPage(i);
+}));
+$('previousPage').addEventListener('click',()=>showPage(currentPage-1));
+$('nextPage').addEventListener('click',()=>showPage(currentPage===pageIds.length-1?0:currentPage+1));
+
+document.addEventListener('keydown', e => {
+  if (e.altKey && e.key === 'ArrowRight') {
+    e.preventDefault();
+    showPage(currentPage === pageIds.length - 1 ? 0 : currentPage + 1);
+    announceA11y(`Avançou para ${pageNames[currentPage]}`);
+  } else if (e.altKey && e.key === 'ArrowLeft' && currentPage > 0) {
+    e.preventDefault();
+    showPage(currentPage - 1);
+    announceA11y(`Voltou para ${pageNames[currentPage]}`);
+  }
+});
+showPage(0);
+
+/* =========================================================
+   JOGO GAMIFICADO (SOM SEMPRE ATIVO)
+   ========================================================= */
+const gameQuestions=[
+ {topic:'Conceitos',stage:'NÍVEL 1 · Explorador',q:'Uma quadra retangular será cercada com tela. Qual medida deve ser calculada para saber quanto de tela será necessário?',opts:['A área','O perímetro','A diagonal','A metade da área'],a:1,why:'A tela acompanha o contorno da quadra. Portanto, precisamos do perímetro.'},
+ {topic:'Unidades',stage:'NÍVEL 1 · Explorador',q:'Uma sala tem área de 48 metros quadrados. Qual escrita representa corretamente essa unidade?',opts:['48 m','48 m²','48 m³','48 cm²'],a:1,why:'Área é uma medida de superfície e deve ser expressa em unidades quadradas.'},
+ {topic:'Polígonos',stage:'NÍVEL 1 · Explorador',q:'Um polígono tem seis lados. Como ele é classificado?',opts:['Pentágono','Hexágono','Heptágono','Octógono'],a:1,why:'O prefixo hexa indica seis: um polígono de seis lados é um hexágono.'},
+ {topic:'Figuras planas',stage:'NÍVEL 1 · Explorador',q:'Um retângulo mede 12 cm de comprimento e 7 cm de largura. Qual é seu perímetro?',opts:['19 cm','38 cm','84 cm²','24 cm'],a:1,why:'P = 2(12 + 7) = 2 × 19 = 38 cm.'},
+ {topic:'Conservação',stage:'NÍVEL 1 · Explorador',q:'Uma figura foi recortada em peças e as mesmas peças foram reorganizadas sem sobreposição nem perda. O que acontece com a área total?',opts:['Dobra','É reduzida à metade','Permanece igual','Passa a ser o perímetro'],a:2,why:'A reorganização muda a forma, mas não altera a quantidade de superfície das peças.'},
+ {topic:'Área do retângulo',stage:'NÍVEL 2 · Construtor',q:'Um terreno retangular tem área de 84 m² e largura de 7 m. Qual é o comprimento?',opts:['11 m','12 m','14 m','77 m'],a:1,why:'A = comprimento × largura. Então, comprimento = 84 ÷ 7 = 12 m.'},
+ {topic:'Quadrado',stage:'NÍVEL 2 · Construtor',q:'Um quadrado tem lado de 9 cm. Qual alternativa apresenta, nessa ordem, sua área e seu perímetro?',opts:['36 cm² e 81 cm','81 cm² e 36 cm','81 cm² e 18 cm','18 cm² e 36 cm'],a:1,why:'Área = 9 × 9 = 81 cm². Perímetro = 4 × 9 = 36 cm.'},
+ {topic:'Composição',stage:'NÍVEL 2 · Construtor',q:'Um retângulo foi dividido em duas partes sem sobreposição. A parte A mede 3 × 4 e a parte B mede 5 × 4. Qual é a área total?',opts:['32 u²','24 u²','17 u²','60 u²'],a:0,why:'Área A = 12 u² e área B = 20 u². Somando: 12 + 20 = 32 u².'},
+ {topic:'Partes e total',stage:'NÍVEL 2 · Construtor',q:'Uma figura composta tem área total de 150 cm². Duas de suas partes têm áreas de 58 cm² e 37 cm². Qual é a área da terceira parte?',opts:['55 cm²','65 cm²','75 cm²','89 cm²'],a:0,why:'A terceira parte é 150 − 58 − 37 = 55 cm².'},
+ {topic:'Triângulo',stage:'NÍVEL 2 · Construtor',q:'Um triângulo tem base de 14 cm e altura de 9 cm. Qual é sua área?',opts:['126 cm²','63 cm²','46 cm²','23 cm²'],a:1,why:'A = (base × altura) ÷ 2 = (14 × 9) ÷ 2 = 63 cm².'},
+ {topic:'Figuras compostas',stage:'NÍVEL 3 · Estrategista',q:'Uma figura em L pode ser vista como um retângulo de 14 × 9 do qual foi retirado um retângulo de 4 × 3. Qual é a área restante?',opts:['102 u²','114 u²','126 u²','138 u²'],a:1,why:'Área maior = 126 u²; área retirada = 12 u². Restante = 126 − 12 = 114 u².'},
+ {topic:'Mesmo perímetro',stage:'NÍVEL 3 · Estrategista',q:'Dois retângulos têm perímetro de 30 cm. Um mede 5 × 10 e o outro 7 × 8. Qual afirmação é correta?',opts:['As áreas são iguais','O primeiro tem maior área','O segundo tem maior área','Não é possível calcular as áreas'],a:2,why:'As áreas são 5 × 10 = 50 cm² e 7 × 8 = 56 cm². O segundo tem maior área, embora os perímetros sejam iguais.'},
+ {topic:'Composição',stage:'NÍVEL 3 · Estrategista',q:'Uma placa é formada por um retângulo de 12 × 5 e um triângulo acoplado, de base 12 e altura 4. Qual é a área da placa?',opts:['60 u²','72 u²','84 u²','108 u²'],a:2,why:'Retângulo: 12 × 5 = 60. Triângulo: (12 × 4) ÷ 2 = 24. Total = 84 u².'},
+ {topic:'Decomposição',stage:'NÍVEL 3 · Estrategista',q:'Um retângulo de 10 × 8 foi dividido em quatro retângulos congruentes. Qual é a área de cada parte?',opts:['10 u²','20 u²','40 u²','80 u²'],a:1,why:'A área total é 80 u². Dividindo em quatro partes de mesma área: 80 ÷ 4 = 20 u².'},
+ {topic:'Escala',stage:'NÍVEL 3 · Estrategista',q:'Uma figura semelhante foi ampliada com razão k = 1,5. Se a área original era 40 cm², qual é a nova área?',opts:['60 cm²','75 cm²','80 cm²','90 cm²'],a:3,why:'A área é multiplicada por k². Logo, 40 × 1,5² = 40 × 2,25 = 90 cm².'},
+ {topic:'Raciocínio inverso',stage:'NÍVEL 4 · Analista',q:'Um retângulo tem área de 96 cm². Uma das dimensões mede 8 cm. Qual é o perímetro?',opts:['20 cm','32 cm','40 cm','48 cm'],a:2,why:'A outra dimensão é 96 ÷ 8 = 12 cm. Então P = 2(8 + 12) = 40 cm.'},
+ {topic:'Erro de procedimento',stage:'NÍVEL 4 · Analista',q:'Uma estudante calculou a área de um triângulo de base 10 cm e altura 6 cm fazendo 10 × 6 = 60 cm². Qual foi o erro?',opts:['Deveria somar base e altura','Esqueceu de dividir o produto por 2','Deveria multiplicar por 4','Usou centímetros em vez de metros'],a:1,why:'A fórmula da área do triângulo é (base × altura) ÷ 2. O resultado correto é 30 cm².'},
+ {topic:'Área faltante',stage:'NÍVEL 4 · Analista',q:'Uma figura composta tem área de 200 cm². Ela contém um retângulo de 12 × 9 e um triângulo de base 8 e altura 5. Qual é a área da parte restante?',opts:['72 cm²','92 cm²','112 cm²','128 cm²'],a:0,why:'Retângulo: 108 cm². Triângulo: 20 cm². Parte restante = 200 − 108 − 20 = 72 cm².'},
+ {topic:'Cavalieri',stage:'NÍVEL 4 · Analista',q:'Duas regiões estão entre as mesmas retas paralelas. Em todas as posições, os segmentos determinados por cortes paralelos têm comprimentos correspondentes iguais. O que se conclui?',opts:['As regiões têm o mesmo perímetro necessariamente','As regiões têm áreas iguais','As regiões têm o mesmo formato','As regiões são congruentes'],a:1,why:'Pelo princípio de Cavalieri no plano, a igualdade dos comprimentos de todos os cortes correspondentes garante áreas iguais.'},
+ {topic:'Perímetro composto',stage:'NÍVEL 4 · Analista',q:'Dois quadrados de lado 4 cm são unidos por um lado inteiro, formando um retângulo de 8 × 4. Qual é o perímetro da figura formada?',opts:['16 cm','24 cm','32 cm','40 cm'],a:1,why:'A figura externa é um retângulo de lados 8 e 4. P = 2(8 + 4) = 24 cm. O lado compartilhado não entra no contorno externo.'},
+ {topic:'Modelagem algébrica',stage:'NÍVEL 5 · Mestre',q:'Um retângulo de altura 5 tem largura total 12 e é dividido em duas partes. Se a parte A tem área 35, qual é a largura da parte B?',opts:['3','5','7','9'],a:1,why:'A largura de A é 35 ÷ 5 = 7. A largura restante é 12 − 7 = 5 unidades.'},
+ {topic:'Escala e perímetro',stage:'NÍVEL 5 · Mestre',q:'O perímetro de um polígono é 28 cm. Uma cópia semelhante é feita com razão k = 2,5. Qual será o perímetro da cópia?',opts:['11,2 cm','30,5 cm','56 cm','70 cm'],a:3,why:'Comprimentos e perímetro são multiplicados por k: 28 × 2,5 = 70 cm.'},
+ {topic:'Escala e área',stage:'NÍVEL 5 · Mestre',q:'A área de uma figura foi multiplicada por 16 em uma ampliação semelhante. Por qual fator foram multiplicados os comprimentos?',opts:['2','4','8','16'],a:1,why:'A razão das áreas é k². Se k² = 16, então k = 4 para uma ampliação.'},
+ {topic:'Pitágoras e área',stage:'NÍVEL 5 · Mestre',q:'Um triângulo retângulo tem catetos de 9 cm e 12 cm. Qual é a área do triângulo?',opts:['54 cm²','60 cm²','108 cm²','150 cm²'],a:0,why:'A área é (9 × 12) ÷ 2 = 54 cm². A hipotenusa seria 15 cm, mas não é necessária para a área.'},
+ {topic:'Composição estratégica',stage:'NÍVEL 5 · Mestre',q:'Um piso retangular de 15 × 12 será coberto, exceto por uma área quadrada de 6 × 6 que ficará sem revestimento. Quantos metros quadrados serão revestidos?',opts:['108 m²','144 m²','180 m²','216 m²'],a:1,why:'Área total = 180 m². Área sem revestimento = 36 m². Área revestida = 180 − 36 = 144 m².'},
+ {topic:'Desafio integrado',stage:'NÍVEL 6 · Lenda da Geometria',q:'Um terreno em formato de L é obtido de um retângulo de 20 × 14, retirando-se de um canto um retângulo de 6 × 5. Qual é a área do terreno restante?',opts:['220 u²','230 u²','250 u²','280 u²'],a:1,why:'Área original = 280 u². Área retirada = 30 u². Restante = 250 u². Resposta: 250 u².'},
+ {topic:'Conservação da área',stage:'NÍVEL 6 · Lenda da Geometria',q:'Uma figura foi decomposta em três peças de áreas 18, 24 e 31 cm². As peças foram rearranjadas sem sobreposição. Qual é a área da nova figura?',opts:['49 cm²','55 cm²','73 cm²','1.332 cm²'],a:2,why:'A área se conserva. Somamos as áreas das três peças: 18 + 24 + 31 = 73 cm².'},
+ {topic:'Problema inverso',stage:'NÍVEL 6 · Lenda da Geometria',q:'Um retângulo tem perímetro 40 cm e comprimento 12 cm. Qual é sua área?',opts:['48 cm²','72 cm²','96 cm²','120 cm²'],a:2,why:'2(c + l) = 40, então c + l = 20. Se c = 12, l = 8. Área = 12 × 8 = 96 cm².'},
+ {topic:'Análise de afirmações',stage:'NÍVEL 6 · Lenda da Geometria',q:'Considere: I) figuras com mesma área têm necessariamente mesmo perímetro; II) figuras com mesmo perímetro podem ter áreas diferentes; III) rearranjar as mesmas peças sem sobreposição conserva a área. Quais afirmações são verdadeiras?',opts:['Apenas I','Apenas II','II e III','I, II e III'],a:2,why:'I é falsa. II é verdadeira, como mostram retângulos 5 × 10 e 7 × 8. III é verdadeira pela conservação da área.'},
+ {topic:'Chefe final',stage:'NÍVEL 6 · Lenda da Geometria',q:'Um projeto combina um retângulo de 18 × 10 com um semicírculo cujo diâmetro é 10. Usando π = 3,14, qual é a área total aproximada?',opts:['180 cm²','199,25 cm²','219,25 cm²','258,5 cm²'],a:2,why:'Retângulo: 180 cm². Semicírculo: (π × 5²) ÷ 2 = 39,25 cm². Total = 219,25 cm².'}
+];
+let gameIndex=0,gameXP=0,gameHits=0,gameStreak=0,gameAnswered=false;
+function playCorrectSound(){
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)return;
+    const ctx=new AudioCtx(),now=ctx.currentTime;
+    [523.25,659.25,783.99].forEach((freq,i)=>{
+      const osc=ctx.createOscillator(),gain=ctx.createGain();
+      osc.type='sine';osc.frequency.value=freq;
+      gain.gain.setValueAtTime(.0001,now+i*.11);
+      gain.gain.exponentialRampToValueAtTime(.16,now+i*.11+.025);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+i*.11+.20);
+      osc.connect(gain);gain.connect(ctx.destination);
+      osc.start(now+i*.11);osc.stop(now+i*.11+.22);
+    });
+    setTimeout(()=>ctx.close(),900);
+  }catch(e){}
+}
+function renderGame(){
+  const q=gameQuestions[gameIndex],level=Math.min(6,Math.floor(gameIndex/5)+1);
+  $('gameLevel').textContent=level;$('gameXP').textContent=gameXP;
+  $('gameHits').textContent=gameHits;$('gameStreak').textContent=gameStreak+' 🔥';
+  $('gameProgress').style.width=(gameIndex/gameQuestions.length*100)+'%';
+  $('gameStage').textContent=q.stage;
+  $('gameQuestionCount').textContent=`Pergunta ${gameIndex+1} de ${gameQuestions.length}`;
+  $('gameTopic').textContent=q.topic;
+
+  const promptAudio = $('gamePrompt').querySelector('.tts-btn');
+  $('gamePrompt').textContent=q.q;
+  if (promptAudio) $('gamePrompt').appendChild(promptAudio);
+
+  $('gameFeedback').className='game-feedback';$('gameFeedback').textContent='';
+  $('gameHint').textContent='Escolha uma alternativa para responder.';
+  $('gameNext').disabled=true;$('gameNext').textContent=gameIndex===gameQuestions.length-1?'Ver resultado 🏆':'Próxima pergunta →';
+  $('levelTrack').querySelectorAll('.level-dot').forEach((dot,i)=>{
+    dot.classList.toggle('done',i<level-1);dot.classList.toggle('current',i===level-1);
+  });
+  $('gameOptions').innerHTML='';
+  q.opts.forEach((option,i)=>{
+    const btn=document.createElement('button');
+    btn.type='button';btn.className='game-option';btn.textContent=String.fromCharCode(65+i)+') '+option;
+    btn.addEventListener('click',()=>answerGame(i));
+    $('gameOptions').appendChild(btn);
+  });
+  $('gameQuestionPanel').hidden=false;$('gameComplete').hidden=true;gameAnswered=false;
+}
+function answerGame(choice){
+  if(gameAnswered)return;gameAnswered=true;
+  const q=gameQuestions[gameIndex],buttons=[...$('gameOptions').children],good=choice===q.a;
+  buttons.forEach((btn,i)=>{btn.disabled=true;if(i===q.a)btn.classList.add('correct');else if(i===choice)btn.classList.add('wrong');});
+  const feedback=$('gameFeedback');feedback.className='game-feedback show '+(good?'good':'bad');
+  if(good){
+    gameXP+=10;gameHits++;gameStreak++;playCorrectSound();
+    feedback.textContent='✨ Muito bem! +10 XP. '+q.why;
+    $('gameHint').textContent='Resposta certa! Continue avançando.';
+  }else{
+    gameStreak=0;
+    feedback.textContent='💡 Ainda não foi dessa vez. '+q.why;
+    $('gameHint').textContent='Aprender também faz parte do jogo. Tente a próxima!';
+  }
+  $('gameXP').textContent=gameXP;$('gameHits').textContent=gameHits;$('gameStreak').textContent=gameStreak+' 🔥';
+  $('gameNext').disabled=false;
+}
+$('gameNext').addEventListener('click',()=>{
+  if(!gameAnswered)return;
+  gameIndex++;
+  if(gameIndex>=gameQuestions.length){
+    $('gameQuestionPanel').hidden=true;$('gameComplete').hidden=false;
+    $('gameProgress').style.width='100%';
+    $('gameFinalText').textContent=`Você conquistou ${gameXP} XP e acertou ${gameHits} de ${gameQuestions.length} perguntas, atravessando seis níveis de dificuldade crescente. ${gameHits===gameQuestions.length?'Perfeito! Você é uma lenda da geometria!':'Continue praticando para conquistar todos os pontos!'}`;
+    $('gameLevel').textContent='6';$('gameStage').textContent='MISSÃO CONCLUÍDA';
+  }else renderGame();
+});
+function restartGame(){gameIndex=0;gameXP=0;gameHits=0;gameStreak=0;renderGame();}
+$('gameRestart').addEventListener('click',restartGame);
+renderGame();
+attachExplanationAudioButtons();
+</script>
+</body>
+</html>
